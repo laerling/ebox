@@ -38,6 +38,9 @@ Receiving objects: 100% (5783/5783), 4.54 MiB | 874.00 KiB/s, done.
 Resolving deltas: 100% (3435/3435), done.
 ```
 
+The `spacemacs` shortcut clones the stable `master` branch. Use
+`ebox syl20bnr/spacemacs` to follow the repository's default branch instead.
+
 If the distribution is hosted on github, you don't have to write the complete URL either:
 ```
 $ #This example clones https://github.com/githubusername/distroname
