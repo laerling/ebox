@@ -31,44 +31,36 @@ func (s sortableStringSlice) Swap(i, j int) {
 	s[j] = tmp
 }
 
-// getGithubUser returns the Github usernames for some of the most common Emacs
-// distributions.
-func getGithubUser(distroName string) (string, error) {
-
+// getGithubInfo returns the owner and optional branch for a known distribution.
+// An empty branch lets Git use the remote's default.
+func getGithubInfo(distroName string) (string, string, error) {
 	switch distroName {
 	case "doom-emacs":
-		return "hlissner", nil
+		return "hlissner", "", nil
 	case "emacs-live":
-		return "overtone", nil
+		return "overtone", "", nil
 	case "prelude":
-		return "bbatsov", nil
+		return "bbatsov", "", nil
 	case "spacemacs":
-		return "syl20bnr", nil
+		return "syl20bnr", "master", nil
 	case "ohai-emacs":
-		return "bodil", nil
+		return "bodil", "", nil
 	}
 
-	return "", errors.New("Could not find Github userName for repository '" + distroName + "'")
+	return "", "", errors.New("Could not find Github userName for repository '" + distroName + "'")
 }
 
-// makeRepoUrl takes a repository name or github name with repository
-// name or URL and returns the fully qualified URL to use with git
-// clone, as well as the name of the repository. For example:
-// makeRepoUrl("prelude") == ("https://github.com/bbatnov/prelude", "prelude", nil)
-// makeRepoUrl("bbatsov/prelude") == ("https://github.com/bbatsov/prelude", "RepoName", nil)
-// makeRepoUrl("domain.tld/foo.git") == ("https://domain.tld/foo.git", "foo", nil)
-func makeRepoUrl(distroUrlOrRepoName string) (string, string, error) {
+// makeRepoUrl resolves a distribution name or repository path to a URL,
+// local distribution name and optional branch. Explicit URLs keep their default.
+func makeRepoUrl(distroUrlOrRepoName string) (string, string, string, error) {
 	distroUrl := distroUrlOrRepoName
-
-	// if distroUrl does not contain slash, get Github username
-	// the exact position of the slash is needed later
 	slashIndex := strings.Index(distroUrl, "/")
 	if slashIndex < 0 {
-		userName, err := getGithubUser(distroUrl)
+		userName, branch, err := getGithubInfo(distroUrl)
 		if err != nil {
-			return "", "", err
+			return "", "", "", err
 		}
-		distroUrl = userName + "/" + distroUrl
+		return "github.com/" + userName + "/" + distroUrl, distroUrl, branch, nil
 	}
 
 	// at this point distroUrl can have the form foo/bar, or domain.tld/foo/bar
@@ -85,7 +77,7 @@ func makeRepoUrl(distroUrlOrRepoName string) (string, string, error) {
 		distroName = distroName[:len(distroName)-4]
 	}
 
-	return distroUrl, distroName, nil
+	return distroUrl, distroName, "", nil
 }
 
 func directoryExists(dirName string) bool {

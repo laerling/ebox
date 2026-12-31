@@ -106,7 +106,7 @@ func createDistro(homeDir, distroDirName, distroName string) error {
 
 func downloadDistro(distroDirName, distroUrlOrName string) error {
 
-	distroUrl, distroName, err := makeRepoUrl(distroUrlOrName)
+	distroUrl, distroName, branch, err := makeRepoUrl(distroUrlOrName)
 	if err != nil {
 		return err
 	}
@@ -127,7 +127,11 @@ func downloadDistro(distroDirName, distroUrlOrName string) error {
 
 	// make git command
 	destinationEmacsDir := destinationDir + PATHSEP + ".emacs.d"
-	gitCmd := exec.Command(gitExe, "clone", "--depth", "1", distroUrl, destinationEmacsDir)
+	args := []string{"clone", "--depth", "1"}
+	if branch != "" {
+		args = append(args, "--branch", branch)
+	}
+	gitCmd := exec.Command(gitExe, append(args, distroUrl, destinationEmacsDir)...)
 
 	// show git running
 	gitCmd.Stdout = os.Stdout
